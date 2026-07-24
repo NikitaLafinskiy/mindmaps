@@ -1,0 +1,102 @@
+name: Terraform plan/apply
+run-name: ${{ github.ref_name }}-${{ github.actor }}
+
+# Simplified from the habit-tracker original: that version was also callable
+# by other repos via workflow_call and could pull modules over git+ssh, so
+# it carried inputs/secrets plumbing and an SSH deploy key. This repo's
+# modules are all local (./modules), and nothing else calls it, so the
+# cross-repo machinery is gone and the composite action is referenced
+# locally rather than from NikitaLafinskiy/habit-tracker-iac@main.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**.tf'
+      - '.github/workflows/terraform-plan-apply.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Terraform setup
+        uses: ./.github/actions/terraform-setup
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+          terraform-version: '1.9.8'
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        run: terraform plan -input=false -out=tfplan
+
+      - name: Upload plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan
+          path: tfplan
+          # Apply waits on a human manually dispatching this workflow, which
+          # can easily span a weekend - keep the plan long enough to survive.
+          retention-days: 5
+
+  apply:
+    needs: plan
+    runs-on: ubuntu-22.04
+    # This repo has no required-reviewer environment protection, so
+    # `environment:` alone wouldn't hold this for approval - it would run
+    # straight through after plan. Gating on an explicit workflow_dispatch
+    # IS the manual approval: apply only runs when a human opens this
+    # workflow on main and clicks "Run workflow", never off a push or PR.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Terraform setup
+        uses: ./.github/actions/terraform-setup
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+          terraform-version: '1.9.8'
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Download plan
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan
+
+      - name: Terraform Apply
+        run: terraform apply -input=false tfplan
+
+      # Surfaces the bucket/distribution IDs the deploy workflow needs as
+      # repo variables, so they don't have to be dug out of the console.
+      - name: Outputs
+        run: |
+          {
+            echo "### Terraform outputs"
+            echo ''
+            echo 'Set these as repo variables for the deploy workflow:'
+            echo '```'
+            echo "CLIENT_WEB_S3_BUCKET=$(terraform output -raw client_artifacts_bucket)"
+            echo "CLOUDFRONT_DISTRIBUTION_ID=$(terraform output -raw cloudfront_distribution_id)"
+            echo '```'
+            echo "Site: $(terraform output -raw site_url)"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,33 @@
+# AWS: CLI, SDK &amp; Auth Mindmap
+
+```mermaid
+mindmap
+  root(("AWS: CLI, SDK &amp; Authentication"))
+    ("Rate Limits, Throttling &amp; Retries")
+      ("API rate limit: how often an API can be called, e.g. S3 GetObject caps at 5,500 GET/sec per prefix — exceeding it produces an Intermittent Error")
+      ("Intermittent error (sporadic network/infra/service issue) vs throttling exception (a request rejected specifically for exceeding a rate limit) — related but distinct; too many API calls can manifest as an intermittent error")
+      ("Fixing persistent throttling: request an API throttling limit increase, and implement exponential backoff")
+      ("Exponential backoff: retry only on 5xx server errors and throttling responses (never on 4xx client errors); wait, then double the wait on each subsequent failure (1s, 2s, 4s, 8s...) — spreads out retries so server load decreases gradually instead of a retry storm")
+      ("SDK vs raw API for retries: the AWS SDK includes a built-in retry mechanism; using the raw AWS (HTTP) API means implementing backoff/retry yourself")
+      ("AWS Service Limit: a cap on total resource usage per account (e.g. max EC2 instances); raise it via a support ticket or the Service Quotas API")
+    ("Credentials Resolution Order")
+      ("CLI credential chain (in order): CLI options (--region/--output/--profile) → environment variables (AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/AWS_SESSION_TOKEN) → CLI credentials file (~/.aws/credentials) → CLI config file (~/.aws/config) → container credentials (ECS tasks) → instance profile credentials (EC2 Instance Profiles)")
+      ("SDK credential chain (in order): language-specific system properties (e.g. Java's aws.accessKeyId) → environment variables → default credentials profile file (~/.aws/credentials) → ECS container credentials → EC2 instance profile credentials")
+      ("Credentials file (~/.aws/credentials) holds access/secret key pairs per profile; config file (~/.aws/config) holds settings like region/output format, occasionally credentials too")
+      ("Gotcha: if env vars are set, they take priority over an EC2 instance's IAM role — so a role with tightly-scoped S3 permissions won't restrict access if broader creds are still sitting in environment variables")
+      ("Multiple CLI accounts: 'aws configure --profile &lt;name&gt;', then invoke commands with '--profile &lt;name&gt;'")
+    ("IAM Roles vs Long-Lived Credentials")
+      ("Never hardcode AWS credentials in code — prefer inheriting from the credentials chain (env vars or credentials file)")
+      ("Inside AWS, use IAM Roles per compute type: EC2 Instance Roles, ECS Roles, Lambda Roles; outside AWS, use environment variables or named profiles")
+      ("EC2 IAM role credentials are TEMPORARY — the role generates short-lived access/secret keys for the instance (fetched via IMDS), so a stolen credential expires quickly")
+      ("IAM roles can't be attached to on-premises servers — for an on-prem app calling AWS APIs, create a dedicated IAM user (not your own creds) and inject its credentials via env vars or 'aws configure'; user/group policies are permanent, unlike a role's auto-rotated temporary credentials")
+      ("EC2 Instance Metadata Service (IMDS): lets an instance 'learn about itself' (and fetch its role's temporary credentials); Metadata (facts about the instance) differs from User Data (the launch/bootstrap script)")
+      ("MFA with the CLI: no direct native support — instead create a temporary session via 'aws sts get-session-token --serial-number &lt;mfa-device-arn&gt; --token-code &lt;code&gt; --duration-seconds 3600'")
+    ("Request Signing")
+      ("AWS SDK API calls: AWS handles request signing automatically")
+      ("Raw AWS HTTP API calls: the caller signs requests with SigV4 using the access/secret key; the signature is sent either in the 'Authorization' header or as an 'X-Amz-Signature' query-string parameter")
+      ("AWS CLI itself runs on a Python runtime")
+    ("AWS vs SDK APIs")
+      ("Raw AWS API: manual HTTP requests to service endpoints — you build the request, auth, headers, and parse the response yourself")
+      ("AWS SDK: a language-native wrapper that builds/sends requests, parses responses, and manages errors/retries for you, abstracting the raw-API complexity")
+```

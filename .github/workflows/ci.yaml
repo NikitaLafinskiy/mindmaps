@@ -1,0 +1,98 @@
+name: Site CI
+run-name: ${{ github.ref_name }}-${{ github.actor }}
+
+# Catches a broken mindmap before it reaches main. The original ran the
+# shared node-ci action from habit-tracker-iac; there's no Node in this
+# repo, so it builds the site and sanity-checks the output instead.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mindmaps/**'
+      - 'site/**'
+      - '.github/workflows/ci.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build site
+        run: python3 site/build.py
+
+      # A mindmap.md whose mermaid block failed to parse yields an empty or
+      # single-node tree, which would deploy as a blank page rather than
+      # failing loudly. Check the shape of what was actually produced.
+      - name: Validate build output
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+
+          dist = "site/dist"
+          index = json.load(open(f"{dist}/data/index.json"))
+          if not index:
+              sys.exit("no mindmaps were built")
+
+          problems = []
+          for e in index:
+              path = f"{dist}/data/{e['slug']}.json"
+              if not os.path.exists(path):
+                  problems.append(f"{e['slug']}: data file missing")
+                  continue
+              tree = json.load(open(path))
+
+              # Every node needs an explicit children list - the client walks
+              # node.children unguarded, so a missing key blanks the page.
+              stack, n, maxd = [(tree, 0)], 0, 0
+              while stack:
+                  node, d = stack.pop()
+                  n += 1
+                  maxd = max(maxd, d)
+                  if "children" not in node or not isinstance(node["children"], list):
+                      problems.append(f"{e['slug']}: node without children list")
+                      break
+                  if "name" not in node or not str(node["name"]).strip():
+                      problems.append(f"{e['slug']}: node with empty name")
+                      break
+                  for c in node["children"]:
+                      stack.append((c, d + 1))
+
+              if e["topics"] < 1:
+                  problems.append(f"{e['slug']}: no topics")
+              if maxd < 2:
+                  problems.append(f"{e['slug']}: tree only {maxd} deep - mermaid block likely unparsed")
+
+          for f in ("index.html", "app.js", "styles.css"):
+              if not os.path.exists(f"{dist}/{f}"):
+                  problems.append(f"missing asset {f}")
+
+          shell = open(f"{dist}/index.html", encoding="utf-8").read()
+          if "__INDEX_JSON__" in shell:
+              problems.append("index.html placeholder was not substituted")
+
+          if problems:
+              sys.exit("\n".join("FAIL " + p for p in problems))
+
+          total = sum(e["notes"] for e in index)
+          print(f"OK - {len(index)} mindmaps, {total:,} notes")
+          PY
+
+      - name: Summary
+        run: |
+          {
+            echo "### Build OK"
+            echo ""
+            echo "| mindmap | topics | notes |"
+            echo "|---|---:|---:|"
+            python3 -c "
+          import json
+          for e in json.load(open('site/dist/data/index.json')):
+              print('| %s | %d | %s |' % (e['title'], e['topics'], format(e['notes'], ',')))
+          "
+          } >> "$GITHUB_STEP_SUMMARY"

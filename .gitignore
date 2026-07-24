@@ -1,0 +1,31 @@
+# --- Terraform ---------------------------------------------------------
+# Provider binaries + module caches. bootstrap/.terraform alone is ~830MB.
+**/.terraform/
+*.tfplan
+tfplan
+
+# State can contain secrets in plaintext and must live in the remote S3
+# backend, never in git.
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# bootstrap/terraform.tfvars holds live AWS access/secret keys. The root
+# terraform.tfvars (region + domain only) is intentionally NOT ignored -
+# it carries no secrets and the plan/apply workflow needs it.
+bootstrap/terraform.tfvars
+*.auto.tfvars
+.terraformrc
+terraform.rc
+
+# Crash logs may echo variable values
+crash.log
+crash.*.log
+
+# --- Site build --------------------------------------------------------
+site/dist/
+node_modules/
+
+# --- OS / editor -------------------------------------------------------
+.DS_Store
+*.swp

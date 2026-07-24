@@ -1,0 +1,90 @@
+name: Deploy site
+run-name: ${{ github.ref_name }}-${{ github.actor }}
+
+# Adding a mindmap is meant to be "drop a folder under mindmaps/ and push",
+# so this runs automatically on main rather than waiting for a manual
+# dispatch the way the habit-tracker original did. Publishing a static site
+# from content already merged to main is low-risk and reversible (previous
+# objects stay in the versioned bucket); the Terraform workflow keeps its
+# manual gate, since that one changes infrastructure.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mindmaps/**'
+      - 'site/**'
+      - '.github/workflows/deploy-web.yaml'
+  workflow_dispatch:
+
+# A second push while a deploy is mid-flight would race on sync order; let
+# the newer one win rather than interleaving two syncs.
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # build.py is deliberately dependency-free, so there's no npm/pip
+      # install step to keep green - the runner's stock Python is enough.
+      - name: Build site
+        run: python3 site/build.py
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # Two passes with different cache lifetimes. Filenames aren't
+      # fingerprinted (app.js, styles.css), so a long browser TTL would
+      # strand visitors on a stale build between invalidations - only the
+      # JSON payloads get a long TTL; the shell and code are revalidated
+      # every request. index.html goes last so it never references data
+      # that hasn't landed yet.
+      - name: Sync data to S3
+        run: |
+          aws s3 sync site/dist/data "s3://${{ vars.CLIENT_WEB_S3_BUCKET }}/data" \
+            --delete \
+            --cache-control "public, max-age=3600, stale-while-revalidate=86400"
+
+      - name: Upload app shell to S3
+        run: |
+          B="s3://${{ vars.CLIENT_WEB_S3_BUCKET }}"
+          NOCACHE="public, max-age=0, must-revalidate"
+          aws s3 cp site/dist/app.js     "$B/app.js" \
+            --cache-control "$NOCACHE" --content-type "application/javascript; charset=utf-8"
+          aws s3 cp site/dist/styles.css "$B/styles.css" \
+            --cache-control "$NOCACHE" --content-type "text/css; charset=utf-8"
+          aws s3 cp site/dist/index.html "$B/index.html" \
+            --cache-control "$NOCACHE" --content-type "text/html; charset=utf-8"
+
+      # CloudFront caches at the edge - without invalidating, visitors keep
+      # seeing the previous build until each edge location expires it.
+      - name: Invalidate CloudFront distribution
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/*"
+
+      - name: Summary
+        run: |
+          {
+            echo "### Deployed"
+            echo ""
+            echo "| mindmap | topics | notes |"
+            echo "|---|---:|---:|"
+            python3 -c "
+          import json
+          for e in json.load(open('site/dist/data/index.json')):
+              print('| %s | %d | %s |' % (e['title'], e['topics'], format(e['notes'], ',')))
+          "
+          } >> "$GITHUB_STEP_SUMMARY"

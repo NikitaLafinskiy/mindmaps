@@ -1,0 +1,30 @@
+# Music: Drumming Mindmap
+
+```mermaid
+mindmap
+  root(("Music: Drumming"))
+    ("Fundamentals")
+      ("Four on the floor: an electronic/dance-music pattern where the kick hits every single beat of the bar (1, 2, 3, 4 in 4/4)")
+      ("Swing: a rhythmic feel where consecutive notes AREN'T evenly timed — the first note is held longer, the second shortened and pushed later (e.g. roughly a 2:1 split), giving an uneven, lilting bounce; notated simply by writing 'Swing' above the notes")
+      ("Triplet: a group of notes played in the time normally occupied by a different number of notes (e.g. 3 in the space of 2)")
+      ("Human perception can't give truly equal attention to more than one musical strand/line at a time — relevant to how drum parts are layered and heard")
+    ("Breakbeat Drumming: Roles")
+      ("Snare: one of the loudest components, typically on beats 2 and 4, outlines the beat's overall feel")
+      ("Kick: also one of the loudest components, typically on beat 1, establishes the foundation")
+      ("Hi-hat/cymbals: establish the beat's speed and intensity")
+      ("Toms: generally not used in breakbeat")
+    ("Building a Breakbeat Part")
+      ("Writing process: (1) establish an eighth-note framework, e.g. kick on '1' and the 'and' of 3, snare on '2' and '4'; (2) fill in the gaps to add interest, e.g. syncopating with the 1st/2nd 'elements' below")
+      ("Regardless of what else happens in the measure, the kick usually plays a slightly accented note on beat 1")
+      ("4 cornerstone breakbeat movements: (1) ghosted snare notes on the 'e'/'ah' subdivisions, (2) kick drum on the 'e'/'ah' subdivisions, (3) snare playing two consecutive 16th notes, (4) kick playing two consecutive 16th notes")
+      ("'1st element': ghosted snare notes added on the 'e'/'ah' subdivisions — adds funk/break (syncopated relative to straight 8ths)")
+      ("'2nd element': kick notes added on the 'ah'/'e' subdivisions — adds funk/break")
+      ("'3rd element': ghosted snare notes added on the 'and'/'ah' of beat 2 — adds forward motion")
+      ("'4th element': double kick notes added on the 'e' of a beat — adds power/strength")
+      ("Kick-pair placement rule: if the SECOND of two consecutive kick notes lands on an 'e' or 'ah', it adds forward momentum; if it lands on a downbeat (1/2/3/4) or an upbeat ('and'), it adds more bounce")
+      ("Control stroke: a regular snare note immediately followed by a ghost note; Pull out: the reverse — a ghost note followed by a regular note")
+      ("'9th element': mixing the hi-hat pattern with varied combinations of 8th/16th notes and rests — temporarily intensifies the rhythm")
+      ("'11th element': 16th-note triplets on snare or kick — creates a bounce feel")
+      ("'12th element': kick and hi-hat playing in unison, reinforcing the rhythm — typically used at the start or end of a phrase")
+      ("'13th element': a polyrhythmic 3-over-2 feel within 4/4, alternating kick/snare so each hit starts on a NEW beat-subdivision rather than always starting from beat 1 (patterns like kick-snare-snare, snare-snare-kick, kick-snare-kick, etc.)")
+```
