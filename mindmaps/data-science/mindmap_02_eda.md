@@ -1,0 +1,31 @@
+# Exploratory Data Analysis
+
+```mermaid
+mindmap
+  root(("Exploratory Data Analysis"))
+    ("Feature Scaling &amp; Transformation")
+      ("Distribution Transformations")
+        ("Transforming or rescaling data does not change the data — the same patterns remain, only the scale differs")
+        ("A log transformation pulls extreme outliers back towards the rest of the data, because the exponential curve rises steeply at first and then flattens, so large values are compressed more than small ones")
+        ("Non-linear scatter is handled by transforming the data, for example with a square root or a log")
+        ("The **BOX-COX** formula identifies which transformation makes non-normal data roughly normal")
+        ("Box-Cox sweeps a range of lambda values, applies the corresponding transformation to every value, measures the resulting skewness and keeps the lambda that minimises it")
+        ("The Box-Cox lambda maps to a transformation — 1 means none, 0.5 the square root, 0 the log and below 0 the inverse square root — with lower lambdas signalling more skew and a more extreme transformation")
+      ("Scaling Methods")
+        ("The three main scaling methods are standard scaling (the z-score), min-max scaling (normalization) and robust scaling")
+        ("**MIN-MAX SCALING** rescales values into a fixed range, typically 0 to 1, but is very sensitive to outliers — a single value at 9999 squeezes a -100 to 100 dataset into a tiny band")
+        ("**ROBUST SCALING** is the outlier-resistant alternative to min-max, using the IQR and median in place of the mean and standard deviation")
+        ("Min-max scaling subtracts the minimum and divides by the range, (x - min) / (max - min)")
+        ("Feature scaling should bring every feature into a similar modest range, roughly -1 to 1 — neither too small nor too large")
+        ("Unscaled features distort gradient descent: a feature ranging to 1000 alongside one ranging to 5 produces an elongated oval cost surface, while scaling makes it circular and easier to descend")
+    ("Data Cleaning")
+      ("Cleaning starts with missing data — the percentage of nulls per column plus disguised nulls such as the string 'NA' — then duplicates, incorrect data types such as numbers stored as strings, common typos and outliers")
+      ("Missing data is handled by removing the affected rows, imputing a substitute such as the mean, or masking it as its own category — a survey's always-blank last question may itself be informative")
+    ("Exploring the Data")
+      ("Exploration Workflow")
+        ("After cleaning, EDA checks the distribution of the data, computes descriptive statistics with 'df.describe()', draws correlations, and plots the variable combinations")
+      ("Visual Exploration")
+        ("A correlation heatmap is drawn with 'corr = df.corr()' followed by 'sns.heatmap(corr)'")
+        ("A pairwise scatter plot across every feature combination is produced with a scatter matrix or seaborn's pairplot")
+        ("The joint density of two features is plotted with a density or KDE plot")
+```

@@ -403,9 +403,9 @@ All eight are complete.
 | Domain | Source | Notes | Structure |
 |---|---|---|---|
 | **core-swe** | `core.txt` | 1,273 → 1,255 | 13 topic files, 1,175 leaves |
-| **backend** | `backend.txt` | ~1,530 | 9 files — Go, Java (core/concurrency/Hibernate/Spring/security/Kafka), Node |
+| **backend** | `backend.txt` | 1,530 → 1,512 | 4 streams, 1,417 leaves (§8.3) |
 | **devops** | `devops.txt` | 2,593 → 2,242 | 10 streams (§8.1) |
-| **data-science** | `all__software-engineering__data-science.txt` | ~1,300 | 9 files, 8 branches |
+| **data-science** | `all__software-engineering__data-science.txt` | 1,092 → 1,034 | 8 streams, 936 leaves (§8.2) |
 | **management** | `management.txt` | 648 | 9 files → 3 branches |
 | **general** | `health` + `philosophy` + `thoughts.txt` | 509 | 5 files → 3 branches |
 | **music** | `music.txt` | 438 | 6 files, no wrapper |
@@ -458,17 +458,78 @@ Integration, Containers, API Gateway, Account & Identity, Application
 Deployment, Architecture Patterns, Cloud Concepts, Other Services — each with
 its own third level.
 
+### 8.2 data-science (rebuilt 2026-07-25)
+
+1,092 notes parsed, 58 skipped (image-occlusion cards carrying no front or
+back text) → 9 sequential batches of ~115 → **936 leaves across 8 streams**:
+Python Fundamentals (78), Exploratory Data Analysis (18), Mathematics (141),
+Statistics & Probability (203), Econometrics (137), Machine Learning (111),
+Deep Learning (165), Frameworks & MLOps (83).
+
+The user's constraint was that python fundamentals, EDA, math, statistics &
+probability, econometrics, ML and DL all appear as top-level streams; the
+eighth, Frameworks & MLOps, fell out of the corpus itself (PyTorch alone is
+43 leaves) rather than being planned.
+
+A further ~98 notes were dropped during distillation: cards whose answer was
+an image with no text ("How is vector addition visualized?"), which carry
+nothing to state as a leaf. That is the same call as §2.1, just discovered
+per-note instead of up front.
+
+Three kinds of build rule were needed, all as data: **rehome** (Box-Cox and
+log transformations moved out of statistics into EDA, where data preparation
+belongs), **grouping** (statistics came out of distillation with 13
+top-level categories, econometrics 13 and ML 13 — folded to 7, 7 and 8), and
+**collapse/lift** for the single-child wrappers grouping leaves behind
+(`Assumptions & Violations > Endogeneity > Causes`). Max depth 6 including
+root; widest leaf bucket 14.
+
+Where the old version split ML across five files by course module
+(foundations, NN training, CV, NLP, PyTorch/MLOps), this one splits by
+subject: classical ML, DL and the framework/MLOps material are separate
+streams, and CV and sequence models are branches of DL rather than peers of
+it.
+
+### 8.3 backend (rebuilt 2026-07-25)
+
+1,530 notes parsed, 18 skipped → 12 sequential batches of 126 → **1,417 leaves
+across 4 platform streams**: Java (1,075), Node.js & TypeScript (157), Go
+(142), Kafka & Messaging (43).
+
+This is the domain §1.1 warns about — the fork-built original cost ~3M tokens
+and needed two reconciliation passes. Rebuilt sequentially in the main thread
+it came in at a fraction of that, with the taxonomy correct on the first pass.
+
+**The top-level clustering was the user's call, per §2.5.** Offered three
+shapes — by platform with Java nested, by capability across languages, or
+flat per technology — they chose platform-with-Java-nested. That directly
+fixes the original's flat 6-way Java split (core / concurrency / Hibernate /
+Spring / security / Kafka as siblings), which was an artefact of batch
+origin rather than subject: Java now has ten thematic children and Kafka is
+its own stream rather than a Java file.
+
+Distillation produced 25 top-level Java categories, 15 under Spring, 15 under
+Persistence and 15 under Concurrency; the build folded them to 10, 5, 7 and 5.
+Two further rule kinds earned their place here:
+
+- **Splits that replace rather than nest.** `Relationships & Fetching >
+  Relationships > Cardinalities` is one redundant level; the split subgroup
+  takes the parent's place instead of sitting under it.
+- **Lifting a node whose name restates its group's.** `Web & API Layer > Web
+  Layer` was the last depth-7 path in the tree; dissolving it into its parent
+  brought the domain back to the depth-6 norm.
+
+The deck's answers occasionally quote Ukrainian course text, but the corpus is
+English-dominant and the original build was English, so the leaves are
+English — unlike `design/`, where the notes themselves are Ukrainian (§8).
+
 ---
 
 ## 9. Known issues
 
-- **`backend/mindmap.md` (125 nodes) and `data-science/mindmap.md` (66
-  nodes) contain raw unescaped `<` and `>`** — Java generics like
-  `ThreadLocal<Integer>`, sequence notation like `<t>`. Both files parse,
-  because the `("…")` wrapper protects the parser, and the site renders them
-  correctly because the client escapes at display time. But Mermaid puts node
-  text into an HTML label, so a real Mermaid render swallows `<Integer>` as
-  an unknown tag. Fix by entity-escaping those nodes per §5 rule 2; the other
-  six domains are clean.
+- **The escaping sweep is clean across all eight domains.** The raw `<` and
+  `>` that used to sit in `backend/mindmap.md` (Java generics such as
+  `ThreadLocal<Integer>`) and `data-science/mindmap.md` went with the two
+  2026-07-25 rebuilds, which entity-escape at build time per §5 rule 2.
 - **The accent palette is full at 8 domains.** A 9th reuses the last colour
   and the build warns — see README.
