@@ -1,0 +1,33 @@
+# DevOps: NGINX Mindmap
+
+```mermaid
+mindmap
+  root(("NGINX"))
+    ("Configuration Structure")
+      ("The 'events' block configures NGINX at the network-connection level, such as the maximum simultaneous connections per worker process")
+      ("'worker_connections 1024;' inside the events block caps simultaneous connections per worker")
+      ("The 'http' block configures connections to the web server and nests 'server' blocks, which in turn nest 'location' blocks")
+      ("nginx.conf holds the server's general configuration")
+      ("Individual site configurations live in /sites-enabled")
+      ("NGINX runs a MASTER process whose job is launching WORKER processes, which actually serve content")
+      ("'[::]:80' configures the listening port for IPv6 addresses")
+      ("Logs are found in /var/log/nginx/")
+    ("Routing &amp; Proxying")
+      ("'listen' sets the port — 'listen 80;' or 'listen 443 ssl;' for HTTPS")
+      ("'server_name' sets which domain the block answers for, e.g. 'server_name api.sereni-fy.com;'")
+      ("'location' blocks define routes, e.g. 'location /example { ... }'")
+      ("'return' inside a location redirects, e.g. 'location /old { return 301 https://api.sereni-fy.com$request_uri; }'")
+      ("'proxy_pass' forwards a matched location to a host or container, e.g. 'proxy_pass http://serenify:8080;'")
+      ("'add_header' sets CORS headers inside a location, e.g. add_header 'Access-Control-Allow-Origin' '*'")
+      ("The '$request_method' variable exposes the HTTP method, usable in conditions")
+      ("NGINX selects the handling server by matching the request's HOST header against each block's 'server_name'")
+      ("'default_server' on a listen directive marks the block that handles requests whose Host matches nothing else")
+      ("Static content lives by convention in /var/www/&lt;site-directory&gt;, pointed at with the 'root' directive")
+      ("'proxy_pass' is what configures a reverse proxy, forwarding a location to another endpoint")
+      ("Fronting an application server with NGINX buys what the app server can't do itself: it runs on localhost with no server_name, and no caching, load balancing or SSL termination")
+    ("Load Balancing")
+      ("An 'upstream' block names a group of servers, each listed with a 'server' directive, and a location's 'proxy_pass http://backend;' balances requests across that group")
+    ("SSL")
+      ("Self-signed certificates let a local development environment mirror the real site, generated with the openssl package and registered via 'ssl_certificate' and 'ssl_certificate_key'")
+      ("A full local HTTPS setup: add the domain to /etc/hosts so it resolves to NGINX; create a server block listening on 443 with a 'location /api' doing proxy_pass to the app server and a 'root' serving the frontend; generate and register the certificates; and add a second server block on port 80 returning '301 https://domain$request_uri'")
+```
