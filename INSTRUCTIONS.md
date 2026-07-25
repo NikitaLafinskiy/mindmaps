@@ -413,9 +413,9 @@ All nine are complete.
 | **backend** | `backend.txt` | 1,530 → 1,512 | 4 streams, 1,417 leaves (§8.3) |
 | **devops** | `devops.txt` | 2,593 → 2,242 | 10 streams (§8.1) |
 | **data-science** | `all__software-engineering__data-science.txt` | 1,092 → 1,034 | 8 streams, 936 leaves (§8.2) |
-| **management** | `management.txt` | 648 | 9 files → 3 branches |
+| **management** | `management.txt` | 648 → 639 | 6 streams, 518 leaves (§8.7) |
 | **general** | `health` + `philosophy` + `thoughts.txt` | 509 | 5 files → 3 branches |
-| **music** | `music.txt` | 438 | 6 files, no wrapper |
+| **music** | `music.txt` | 438 → 422 | 6 streams, 392 leaves (§8.6) |
 | **design** | `design.txt` | 148 → 109 | 5 files, **Ukrainian** |
 
 Details worth knowing per domain:
@@ -569,6 +569,63 @@ normal-vision floor, which is exactly why the check is run rather than eyeballed
 The all-pairs gate still fails, as it already did for the eight — no eight-hue
 set can clear it — and the mitigation is unchanged and real: every card renders
 its title in an `h2` beside the accent, so colour never carries identity alone.
+
+### 8.6 music (rebuilt 2026-07-25)
+
+438 notes parsed, 16 skipped → 4 sequential batches of 106 → **392 leaves
+across 6 streams**: Harmony (159), Composition (92), Mixing & Mastering (67),
+Orchestration (44), Drumming (16), Counterpoint (14).
+
+The streams are the same six the original had — the parenthetical hints
+(harmony, composition, m&m, orchestration, drumming, counterpoint) name them
+outright — so this rebuild changed the *inside* rather than the top level.
+Harmony came out of distillation with 11 categories and was folded to 5:
+Foundations, Tonal Harmony, Modes, Chromatic Harmony and Voicing & Practice.
+
+Two things worth remembering:
+
+- **A grouping value must not equal one of its own children.** Mapping
+  `Functional Harmony → Functional Harmony` collapsed the repeat, which is
+  right when the child has only subgroups (Modes) but wrong when it has
+  leaves of its own — the group then held 14 loose leaves beside 4 subgroups,
+  18 children. Renaming the wrapper to `Tonal Harmony` fixed it.
+- **Batch boundaries split a subject again.** Phrase material landed under
+  `Phrases & Punctuation` in one batch and `Phrases & Texture` in another,
+  with three genuinely textural leaves mixed in. The fix belongs in the
+  staged records — reassign the three, merge the rest — not in the emitted
+  markdown. This is §1.2's rule showing up at leaf level rather than at the
+  root.
+
+Sound design (oscillators, envelopes, filters, LFOs) sits under Mixing &
+Mastering rather than standing alone, which is where the source deck files it
+with the `m&m` hint.
+
+### 8.7 management (rebuilt 2026-07-25)
+
+648 notes parsed, 9 skipped → 5 sequential batches of 128 → **518 leaves
+across 6 streams**: Marketing (165), Finance & Accounting (147),
+Macroeconomics (95), Microeconomics (69), E-commerce & Digital Business (32),
+Strategy & Management (10).
+
+**This rebuild exists to fix §1.2's worked example.** The original merged
+finance into two children mirroring the `finance_1` / `finance_2` batch files,
+which split Business Valuation Ratios from Business Valuation Approaches and
+did the same to the two FOREX files. Pooling every staged record and
+re-clustering by subject dissolves that: Finance & Accounting now has four
+subject children — Accounting & Statements, Corporate Finance, Entities &
+Costs, and Markets & Trading — and valuation is one subtree with the ratios
+inside it.
+
+Two hint notes: `VMRG` turned out to be e-business fundamentals (business
+models, CRM, the funnel metrics) and merges with `E-comm` into one stream
+rather than standing alone; and the ~23 unhinted notes were strategic
+management — vision and mission statements, SWOT, external audit — which is a
+distinct subject from marketing and became its own small stream.
+
+Marketing needed the most splitting, arriving with buckets of 22 and 23 that
+became Google Ads → Objectives & Types / Bidding & Budget / Creatives &
+Optimisation, and Brand & Lifecycle → Awareness & Content / Outreach /
+Customer Lifecycle.
 
 ---
 
