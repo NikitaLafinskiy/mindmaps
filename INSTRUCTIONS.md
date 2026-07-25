@@ -216,8 +216,14 @@ original question.
 - Fold a Q&A pair into one declarative statement.
 - Fold a numbered list from one note into one leaf using semicolons, unless
   the items are genuinely independent facts.
-- Capitalise the term being defined so it is scannable: *"A **CHAIN** is a
-  list of rules applied at one specific point in a packet's processing."*
+- Capitalise the term being defined so it is scannable: `A CHAIN is a list of
+  rules applied at one specific point in a packet's processing.`
+- **Capitalisation is the only emphasis available — never put markdown in a
+  leaf.** Nothing downstream renders it: Mermaid puts node text into an HTML
+  label, and the site's client escapes at display time, so `**CHAIN**` reaches
+  the reader with the asterisks intact. Both 2026-07-25 rebuilds shipped with
+  `**` around every defined term and had to be stripped in a follow-up pass;
+  the build scripts now remove it on load. The other six domains never had it.
 - Keep the concrete detail — the flag, the command, the number. `'df -i'` is
   worth more than "there is a command for that".
 - Never invent material that is not in the source note.
@@ -398,10 +404,11 @@ the platform's injected frame runtime, edit, and redeploy with the existing
 
 ## 8. Domain log
 
-All eight are complete.
+All nine are complete.
 
 | Domain | Source | Notes | Structure |
 |---|---|---|---|
+| **frontend** | `frontend.txt` | 658 → 652 | 7 streams, 603 leaves (§8.4) |
 | **core-swe** | `core.txt` | 1,273 → 1,255 | 13 topic files, 1,175 leaves |
 | **backend** | `backend.txt` | 1,530 → 1,512 | 4 streams, 1,417 leaves (§8.3) |
 | **devops** | `devops.txt` | 2,593 → 2,242 | 10 streams (§8.1) |
@@ -523,6 +530,46 @@ The deck's answers occasionally quote Ukrainian course text, but the corpus is
 English-dominant and the original build was English, so the leaves are
 English — unlike `design/`, where the notes themselves are Ukrainian (§8).
 
+### 8.4 frontend (built 2026-07-25)
+
+658 notes parsed, 6 skipped → 5 sequential batches of 131 → **603 leaves across
+7 streams**: HTML & CSS (77), JavaScript (113), TypeScript (16), Browser & Web
+APIs (55), React (227), React Native (107), Tooling & Build (8).
+
+The parenthetical hints made the streams obvious — react, js, rn, css, ts — so
+unlike backend this needed no clustering question: five clear technologies plus
+two cross-cutting streams that emerged during distillation. **Browser & Web
+APIs** pulled the DOM, BOM, event phases and the Lighthouse metrics out of
+"JavaScript", where they had been staged, because they are browser surface
+rather than language; **Tooling & Build** collected Vite, bundling and the
+linter/formatter split. React needed a grouping layer (17 top-level categories
+folded to 6) and React's own `useEffect` basics were rehomed into the deeper
+`Effects` group they belonged with.
+
+This was the first build to come out **§4-clean on the first run** — the four
+splits (JavaScript's types, the DOM, RN navigation and RN core components) were
+written into the build script from the survey counts rather than discovered by a
+failing check afterwards.
+
+### 8.5 The ninth accent
+
+frontend is the domain that finally hit the palette ceiling §9 warned about. The
+dataviz reference palette defines exactly eight categorical hues, and the site's
+`ACCENTS` already was that palette's dark column in order — so there was no
+ninth slot to take.
+
+It was resolved by measuring rather than guessing: candidate hues were run
+through the palette validator against this site's surface (`#121214`), and teal
+`#00a5b5` passes every gate as slot 9 — lightness band, chroma floor, adjacent
+CVD separation, the normal-vision floor and ≥3:1 contrast — while introducing no
+new worst pair (the worst adjacent ones stay yellow/aqua and magenta/yellow).
+Two candidates failed the lightness band outright and one more the
+normal-vision floor, which is exactly why the check is run rather than eyeballed.
+
+The all-pairs gate still fails, as it already did for the eight — no eight-hue
+set can clear it — and the mitigation is unchanged and real: every card renders
+its title in an `h2` beside the accent, so colour never carries identity alone.
+
 ---
 
 ## 9. Known issues
@@ -531,5 +578,7 @@ English — unlike `design/`, where the notes themselves are Ukrainian (§8).
   `>` that used to sit in `backend/mindmap.md` (Java generics such as
   `ThreadLocal<Integer>`) and `data-science/mindmap.md` went with the two
   2026-07-25 rebuilds, which entity-escape at build time per §5 rule 2.
-- **The accent palette is full at 8 domains.** A 9th reuses the last colour
-  and the build warns — see README.
+- **The accent palette is now full at 9 domains** (§8.5). A 10th reuses the
+  last colour and the build warns — see README. Extending it again means
+  running the dataviz validator against `#121214` and taking only a hue that
+  passes every gate, as teal did.

@@ -43,6 +43,13 @@ ACCENTS = [
     "#008300",  # green
     "#9085e9",  # violet
     "#e66767",  # red
+    # 9th slot, added 2026-07-25 for frontend/. The dataviz reference palette
+    # only defines eight categorical hues, so this one was validated rather
+    # than guessed: appended to the eight above it passes every gate on this
+    # surface (#121214) - lightness band, chroma floor, adjacent CVD, the
+    # normal-vision floor and >=3:1 contrast - and introduces no new worst
+    # pair, the worst adjacent ones staying yellow/aqua and magenta/yellow.
+    "#00a5b5",  # teal
 ]
 
 # Nicer display names than the directory slug. Anything not listed falls back
